@@ -1,4 +1,6 @@
 import { loadStripe } from '@stripe/stripe-js';
+import { hasMarketingConsent } from '../utils/metaPixel';
+import { getMetaCheckoutContext } from '../utils/metaCheckoutContext';
 
 // Cargar Stripe con la clave pública desde variables de entorno
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder');
@@ -38,8 +40,9 @@ export const createCheckoutSession = async (cartItems, customerInfo) => {
           notes: customerInfo.notes,
           // Persisted in Stripe session metadata so the server-side Purchase
           // is only sent to Meta after affirmative Cookiebot marketing consent.
-          metaMarketingConsent: customerInfo.metaMarketingConsent === true
+          metaMarketingConsent: customerInfo.metaMarketingConsent === true && hasMarketingConsent()
         },
+        meta_context: customerInfo.metaMarketingConsent === true ? getMetaCheckoutContext() : {},
         discount_code: customerInfo.discountCode,
         discount_amount: customerInfo.discountAmount,
         needs_invoice: customerInfo.needsInvoice,

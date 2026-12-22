@@ -149,6 +149,7 @@ export const CartProvider = ({ children }) => {
         const newCart = [...prevCart];
         newCart[existingItemIndex] = normalizePromotionProtectedCartItem({
           ...newCart[existingItemIndex],
+          category: newCart[existingItemIndex].category || cartProduct.category || '',
           inPromotion: newCart[existingItemIndex].inPromotion === true || cartProduct.inPromotion === true,
           ...(cartProduct.in_promotion !== undefined ? { in_promotion: newCart[existingItemIndex].in_promotion || cartProduct.in_promotion } : {}),
           promotionValidationPending: cartProduct.promotionValidationPending === true,
@@ -174,6 +175,7 @@ export const CartProvider = ({ children }) => {
         return [...prevCart, normalizePromotionProtectedCartItem({
           id: cartProduct.id,
           name: cartProduct.name,
+          category: cartProduct.category || '',
           slug: cartProduct.slug,
           image: cartProduct.image,
           inPromotion: cartProduct.inPromotion === true,

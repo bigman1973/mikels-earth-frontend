@@ -717,6 +717,8 @@ test('Stripe service prioritizes backend message for both paths and preserves PR
     runInNewContext(stripeCode, {
       module, exports,
       require: (name) => {
+        if (name === '../utils/metaPixel') return { hasMarketingConsent: () => false };
+        if (name === '../utils/metaCheckoutContext') return { getMetaCheckoutContext: () => ({}) };
         assert.equal(name, '@stripe/stripe-js');
         return { loadStripe: () => { loads++; return Promise.resolve(null); } };
       },
