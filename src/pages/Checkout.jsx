@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
 import { Package, CreditCard, Truck, ShoppingBag, AlertTriangle } from 'lucide-react';
@@ -30,6 +30,31 @@ const Checkout = () => {
   const [codeInput, setCodeInput] = useState('');
   const [codeMessage, setCodeMessage] = useState('');
   const [validatingCoupon, setValidatingCoupon] = useState(false);
+  const checkoutEntryTracked = useRef({ meta: false, ga4: false });
+
+  useEffect(() => {
+    const trackCheckoutEntry = () => {
+      if (!promotionReviewReady || promotionReviewError || !cart.length) return;
+      if (cart.some(item => !String(item.sku || '').trim())) return;
+
+      const total = getCartTotal();
+      if (!Number.isFinite(total) || total < 0) return;
+
+      // A true result means queued, not a delivery receipt. Keep the channels
+      // independent so accepting statistics cannot consume the marketing event.
+      if (!checkoutEntryTracked.current.meta) {
+        checkoutEntryTracked.current.meta = trackMetaInitiateCheckout(cart, total, getItemPrice);
+      }
+      if (!checkoutEntryTracked.current.ga4) {
+        checkoutEntryTracked.current.ga4 = trackGA4BeginCheckout(cart, total, getItemPrice);
+      }
+    };
+
+    const consentEvents = ['CookiebotOnConsentReady', 'CookiebotOnAccept', 'CookiebotOnDecline'];
+    consentEvents.forEach(event => window.addEventListener(event, trackCheckoutEntry));
+    trackCheckoutEntry();
+    return () => consentEvents.forEach(event => window.removeEventListener(event, trackCheckoutEntry));
+  }, [cart, promotionReviewReady, promotionReviewError, getCartTotal, getItemPrice]);
 
   const applyCode = async () => {
     setValidatingCoupon(true);
@@ -133,9 +158,6 @@ const Checkout = () => {
     try {
       const couponValidation = await revalidateDiscountForCheckout();
       if (!couponValidation.success) throw new Error(couponValidation.message);
-
-      trackMetaInitiateCheckout(cart, getCartTotal(), getItemPrice);
-      trackGA4BeginCheckout(cart, getCartTotal(), getItemPrice);
 
       // Enviar evento de Started Checkout para carrito abandonado
       try {

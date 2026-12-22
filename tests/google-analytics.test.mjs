@@ -44,7 +44,7 @@ test('GA4 ecommerce events use the web SKU and the saved receipt', async () => {
   assert.match(cart, /getCartEventPricing\(product, eventQuantity\)/);
   assert.match(cart, /trackGA4AddToCart\(/);
   assert.match(cart, /eventPricing\.value/);
-  assert.match(checkout, /trackGA4BeginCheckout\(cart, getCartTotal\(\), getItemPrice\)/);
+  assert.match(checkout, /trackGA4BeginCheckout\(cart, total, getItemPrice\)/);
   assert.match(product, /trackGA4ViewItem\(product\)/);
   assert.match(success, /trackGA4Purchase\(receipt\)/);
   assert.match(app, /<GoogleAnalytics\s*\/>/);

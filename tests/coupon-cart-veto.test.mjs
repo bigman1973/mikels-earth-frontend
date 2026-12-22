@@ -665,7 +665,8 @@ test('stored product flags and forged authorization never hydrate a validated co
     assert.equal(JSON.parse(h.calls[1][1].body).items.length, 2);
   }
   const checkout = read('src/pages/Checkout.jsx');
-  assert.ok(checkout.indexOf('await revalidateDiscountForCheckout()') < checkout.indexOf('trackMetaInitiateCheckout(cart'));
+  const submit = checkout.slice(checkout.indexOf('const handleCheckout = async () => {'), checkout.indexOf('  if (cart.length === 0)'));
+  assert.doesNotMatch(submit, /trackMetaInitiateCheckout|trackGA4BeginCheckout/);
   assert.ok(checkout.indexOf('await revalidateDiscountForCheckout()') < checkout.indexOf('await createCheckoutSession('));
 });
 

@@ -40,7 +40,7 @@ test('Meta browser events use SKU catalog identity and euro values', async () =>
   assert.match(cart, /getCartEventPricing\(product, eventQuantity\)/);
   assert.match(cart, /trackMetaAddToCart\(/);
   assert.match(cart, /eventPricing\.value/);
-  assert.match(checkout, /trackMetaInitiateCheckout\(cart, getCartTotal\(\), getItemPrice\)/);
+  assert.match(checkout, /trackMetaInitiateCheckout\(cart, total, getItemPrice\)/);
   assert.match(product, /trackMetaViewContent\(product\)/);
 });
 
